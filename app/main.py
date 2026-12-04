@@ -254,5 +254,11 @@ def history(scan_type: str = "all", risk_level: str = "all", limit: int = 50):
     return {"ok": True, "scans": list_history(scan_type=scan_type, risk_level=risk_level, limit=limit)}
 
 
-# Serve AccessPulse root static assets (app.js, styles.css, etc.)
-app.mount("/", StaticFiles(directory=BASE_DIR), name="static")
+@app.get("/styles.css")
+def styles():
+    return FileResponse(BASE_DIR / "styles.css", media_type="text/css")
+
+
+@app.get("/app.js")
+def frontend_script():
+    return FileResponse(BASE_DIR / "app.js", media_type="text/javascript")

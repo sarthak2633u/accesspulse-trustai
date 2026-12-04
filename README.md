@@ -6,6 +6,22 @@ AccessPulse + TrustAI is an AI-powered community accessibility, inclusive mobili
 
 ---
 
+## Live Deployment
+
+**Open the live app:** [AccessPulse + TrustAI](https://accesspulse-trustai.onrender.com/)
+
+- **Entry page:** `/` — AccessPulse community map and accessibility tools
+- **TrustAI dashboard:** `/trustai`
+- **Health check:** `/health`
+
+The service is hosted on Render from the repository's root `render.yaml` Blueprint. It builds with `pip install -r requirements.txt` and starts with `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Updates to the connected `main` branch can be deployed through the Render Blueprint.
+
+To enable Gemini-powered features, set `GEMINI_API_KEY` in the Render service's environment settings. Keep the key in Render's environment settings; never add it to the repository. Until configured, the site and non-AI features remain available, while AI requests are unavailable.
+
+The service currently uses Render's free instance, which may sleep when idle and take a while to respond to the first request. Scan history and report-changing API routes are currently public, so do not submit private or sensitive information until those routes are protected.
+
+---
+
 ## Core Modules
 
 - **AccessPulse Community & Live Map (`/`)**
