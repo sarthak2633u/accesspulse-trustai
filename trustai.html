@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TrustAI — AI-Powered Fraud &amp; Scam Detection</title>
+  <style>
+    :root{
+      --bg:#070c18;--panel:#0f172a;--panel2:#16223b;--text:#edf2ff;--muted:#94a3b8;
+      --line:#233252;--blue:#3b82f6;--blue-soft:rgba(59,130,246,.14);
+      --green:#22c55e;--green-soft:rgba(34,197,94,.14);
+      --amber:#f59e0b;--amber-soft:rgba(245,158,11,.14);
+      --red:#ef4444;--red-soft:rgba(239,68,68,.15);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;color:var(--text);font:14px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:
+        radial-gradient(circle at 85% 0%,rgba(59,130,246,.18) 0,transparent 38%),
+        radial-gradient(circle at 10% 15%,rgba(34,197,94,.08) 0,transparent 30%),
+        var(--bg);
+      min-height:100vh;
+    }
+    header{
+      padding:16px max(20px,calc((100% - 1160px)/2));
+      border-bottom:1px solid var(--line);
+      display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+      background:rgba(7,12,24,.82);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20;
+    }
+    .brand-wrap{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+      background:linear-gradient(135deg,#2563eb,#0ea5e9);font-weight:900;font-size:16px;color:#fff;
+      box-shadow:0 6px 18px rgba(37,99,235,.35);
+    }
+    .brand{font-size:21px;font-weight:850;letter-spacing:-.4px}
+    .brand span{color:var(--blue)}
+    .tagline{font-size:12px;color:var(--muted)}
+    .header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .nav-btn,.btn{
+      border:1px solid var(--line);background:var(--panel2);color:var(--text);
+      padding:9px 14px;border-radius:9px;cursor:pointer;font:600 13px inherit;
+      text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all .15s;
+    }
+    .nav-btn:hover,.btn:hover{border-color:#3b5280;background:#1d2c4d}
+    .nav-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+    .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+    .btn.primary:hover{background:#2563eb}
+    .btn:disabled{opacity:.6;cursor:wait}
+    .status-pill{
+      display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;
+      font-size:12px;font-weight:700;background:var(--green-soft);color:#4ade80;border:1px solid rgba(34,197,94,.3);
+    }
+    .status-pill.warn{background:var(--amber-soft);color:#fbbf24;border-color:rgba(245,158,11,.3)}
+    .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+    main{max-width:1160px;margin:24px auto 48px;padding:0 20px}
+    .top-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+    .view.hidden{display:none}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+    .kpi{
+      background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;
+      display:flex;flex-direction:column;gap:4px;
+    }
+    .kpi small{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700}
+    .kpi strong{font-size:28px;font-weight:800;letter-spacing:-.6px}
+    .kpi.high strong{color:#f87171}.kpi.med strong{color:#fbbf24}.kpi.low strong{color:#4ade80}
+    .grid-2{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+    .card{
+      background:linear-gradient(170deg,var(--panel),#0b1222);
+      border:1px solid var(--line);border-radius:15px;padding:20px;
+      box-shadow:0 10px 28px rgba(0,0,0,.22);
+    }
+    .card h2{margin:0 0 4px;font-size:18px}
+    .sub{margin:0 0 14px;color:var(--muted);font-size:13px}
+    .sub-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .chip{
+      border:1px solid var(--line);background:#0c1426;color:#cbd5e1;border-radius:999px;
+      padding:5px 11px;font:600 12px inherit;cursor:pointer;
+    }
+    .chip:hover{border-color:var(--blue);color:#93c5fd}
+    label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 5px}
+    input,textarea,select{
+      width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;
+      background:#091020;color:var(--text);font:inherit;outline:none;
+    }
+    input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+    textarea{min-height:110px;resize:vertical}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+    .risk-badge{
+      display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+      font-size:12px;font-weight:800;letter-spacing:.3px;
+    }
+    .risk-High{background:var(--red-soft);color:#f87171;border:1px solid rgba(239,68,68,.35)}
+    .risk-Medium{background:var(--amber-soft);color:#fbbf24;border:1px solid rgba(245,158,11,.35)}
+    .risk-Low{background:var(--green-soft);color:#4ade80;border:1px solid rgba(34,197,94,.35)}
+    .report-box{display:grid;gap:14px}
+    .report-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+    .score-pill{font-size:13px;font-weight:700;color:#cbd5e1;background:#091020;border:1px solid var(--line);padding:5px 10px;border-radius:8px}
+    .section-label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700;margin-bottom:6px}
+    .list-clean{margin:0;padding-left:18px;color:#dbeafe;display:grid;gap:5px}
+    .explain-box{padding:12px;border-radius:10px;background:#091020;border:1px solid var(--line);color:#e2e8f0;line-height:1.55}
+    .disclaimer{font-size:12px;color:var(--muted);padding:10px 12px;border-radius:9px;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.22)}
+    .bar-track{height:10px;border-radius:999px;background:#091020;border:1px solid var(--line);overflow:hidden;display:flex;margin:10px 0 14px}
+    .bar-seg{height:100%}
+    .history-list{display:grid;gap:9px}
+    .history-item{
+      padding:12px 14px;border-radius:10px;background:#0b1324;border:1px solid var(--line);
+      display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;
+    }
+    .history-item:hover{border-color:var(--blue);background:#0f1a33}
+    .history-title{font-weight:650;color:#f1f5f9;margin:0 0 3px;word-break:break-word}
+    .history-meta{font-size:12px;color:var(--muted)}
+    .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    .filters select{width:auto;min-width:150px}
+    @media(max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-wrap">
+      <div class="logo">T</div>
+      <div>
+        <div class="brand">Trust<span>AI</span></div>
+        <div class="tagline">Detect. Analyse. Verify. Protect.</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <a href="/" class="nav-btn">← AccessPulse</a>
+      <span id="trustaiUserBadge" class="status-pill warn" style="display:none"></span>
+      <span id="healthBadge" class="status-pill"><span class="dot"></span>Checking engine…</span>
+    </div>
+  </header>
+
+  <main>
+    <nav class="top-tabs" aria-label="TrustAI sections">
+      <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+      <button class="nav-btn" data-view="scanner">Scam Scanner</button>
+      <button class="nav-btn" data-view="history">Scan History</button>
+      <button class="nav-btn" data-view="tools">EcoRoute &amp; ShopGuard</button>
+    </nav>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="view-dashboard" class="view">
+      <div class="kpis">
+        <div class="kpi"><small>Total Scans</small><strong id="kpi-total">0</strong></div>
+        <div class="kpi high"><small>High Risk</small><strong id="kpi-high">0</strong></div>
+        <div class="kpi med"><small>Medium Risk</small><strong id="kpi-med">0</strong></div>
+        <div class="kpi low"><small>Low Risk</small><strong id="kpi-low">0</strong></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Recent Scan Activity</h2>
+          <p class="sub">Click any scan to inspect its risk indicators and recommendations.</p>
+          <div id="dash-recent" class="history-list">
+            <div class="history-meta">No scans yet. Run a check in the Scam Scanner tab.</div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Risk Distribution &amp; Protection</h2>
+          <p class="sub">Explainable scoring across text, URL, and email submissions.</p>
+          <div class="bar-track" id="risk-bar"></div>
+          <div class="disclaimer" style="margin-bottom:12px">
+            <strong>Explainable verdicts:</strong> TrustAI combines deterministic fraud indicators, SSRF-safe URL structure checks, and optional AI explanations. No automated scan guarantees 100% safety.
+          </div>
+          <button class="btn primary" id="go-scanner">Open Scam Scanner →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCAM SCANNER VIEW -->
+    <section id="view-scanner" class="view hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Scam &amp; Fraud Scanner</h2>
+          <p class="sub">Analyse suspicious messages, URLs, or emails for fraud indicators.</p>
+          <div class="sub-tabs">
+            <button class="nav-btn active" data-scan="text">💬 Text / SMS</button>
+            <button class="nav-btn" data-scan="url">🔗 URL / Link</button>
+            <button class="nav-btn" data-scan="email">✉️ Email</button>
+          </div>
+
+          <form id="scan-text-form">
+            <div class="chips">
+              <button type="button" class="chip" id="sample-text-scam">Load scam SMS sample</button>
+              <button type="button" class="chip" id="sample-text-safe">Load normal message</button>
+            </div>
+            <label for="scan-text-input">Suspicious message, chat, or SMS</label>
+            <textarea id="scan-text-input" placeholder="Paste the suspicious text or message here…" required></textarea>
+            <div class="actions">
+              <button type="submit" class="btn primary" id="btn-scan-text">Analyse Text</button>
+            </div>
+          </form>
+
+          <form id="scan-url-form" class="hidden">
+            <div class="chips">
+              <button type="button" class="chip" id="sample-url-scam">Load phishing URL sample</button>
+              <button type="button" class="chip" id="sample-url-safe">Load normal URL</button>
+            </div>
+            <label for="scan-url-input">URL to inspect (SSRF-safe static analysis)</label>
+            <input id="scan-url-input" type="text" placeholder="https://example.com/login" required>
+            <div class="actions">
+              <button type="submit" class="btn primary" id="btn-scan-url">Analyse URL</button>
+            </div>
+          </form>
+
+          <form id="scan-email-form" class="hidden">
+            <div class="chips">
+              <button type="button" class="chip" id="sample-email-scam">Load phishing email sample</button>
+            </div>
+            <label for="scan-email-sender">Sender email</label>
+            <input id="scan-email-sender" type="text" placeholder="support-alerts@gmail.com" required>
+            <label for="scan-email-subject">Subject</label>
+            <input id="scan-email-subject" type="text" placeholder="Urgent: Account Suspended" required>
+            <label for="scan-email-body">Email body</label>
+            <textarea id="scan-email-body" placeholder="Paste the email content…" required></textarea>
+            <label for="scan-email-headers">Authentication headers (optional)</label>
+            <input id="scan-email-headers" type="text" placeholder="e.g. SPF: fail, DKIM: none">
+            <div class="actions">
+              <button type="submit" class="btn primary" id="btn-scan-email">Analyse Email</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" id="scan-report-card">
+          <h2>Analysis Report</h2>
+          <p class="sub">Risk classification, flagged indicators, and safe next steps.</p>
+          <div id="scan-report-body" class="history-meta">
+            Submit text, a URL, or an email on the left to view a detailed report.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCAN HISTORY VIEW -->
+    <section id="view-history" class="view hidden">
+      <div class="card">
+        <h2>Scan History</h2>
+        <p class="sub">Previously analysed messages, URLs, and emails stored in the database.</p>
+        <div class="filters">
+          <select id="hist-type">
+            <option value="all">All types</option>
+            <option value="text">Text / SMS</option>
+            <option value="url">URL</option>
+            <option value="email">Email</option>
+          </select>
+          <select id="hist-risk">
+            <option value="all">All risk levels</option>
+            <option value="High">High risk</option>
+            <option value="Medium">Medium risk</option>
+            <option value="Low">Low risk</option>
+          </select>
+          <button class="btn" id="hist-refresh">Refresh</button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- ECOROUTE & SHOPGUARD VIEW -->
+    <section id="view-tools" class="view hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>⚡ EcoRoute · Smart AI Assistant</h2>
+          <p class="sub">Automatically routes simple questions to Flash and complex reasoning to a stronger model.</p>
+          <label for="eco-q">Your question</label>
+          <textarea id="eco-q" placeholder="Ask any question…"></textarea>
+          <div class="actions">
+            <button class="btn primary" id="eco-ask">Ask EcoRoute</button>
+          </div>
+          <div id="eco-out" class="explain-box hidden" style="margin-top:14px"></div>
+        </div>
+        <div class="card">
+          <h2>🛡 ShopGuard · Product Claim Checker</h2>
+          <p class="sub">Compare seller claims against official product/warranty text you paste.</p>
+          <label for="sg-prod">Product</label>
+          <input id="sg-prod" placeholder="Laptop X Pro">
+          <label for="sg-claims">Claims</label>
+          <textarea id="sg-claims" style="min-height:72px" placeholder="Seller says 16 GB RAM and 2-year warranty"></textarea>
+          <label for="sg-src">Official source text</label>
+          <textarea id="sg-src" style="min-height:72px" placeholder="Manufacturer specs say 16 GB RAM; 1-year warranty"></textarea>
+          <div class="actions">
+            <button class="btn primary" id="sg-check">Verify claims</button>
+          </div>
+          <div id="sg-out" class="explain-box hidden" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmtTime = ts => new Date(ts * 1000).toLocaleString();
+
+    function switchView(name) {
+      document.querySelectorAll('.top-tabs .nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('hidden', v.id !== 'view-' + name));
+      if (name === 'dashboard') loadDashboard();
+      if (name === 'history') loadHistory();
+    }
+
+    document.querySelectorAll('.top-tabs .nav-btn').forEach(b => b.onclick = () => switchView(b.dataset.view));
+    document.getElementById('go-scanner').onclick = () => switchView('scanner');
+
+    document.querySelectorAll('[data-scan]').forEach(b => {
+      b.onclick = () => {
+        const mode = b.dataset.scan;
+        document.querySelectorAll('[data-scan]').forEach(x => x.classList.toggle('active', x === b));
+        ['text', 'url', 'email'].forEach(t => document.getElementById(`scan-${t}-form`).classList.toggle('hidden', t !== mode));
+      };
+    });
+
+    function renderReport(scan) {
+      const box = document.getElementById('scan-report-body');
+      const indicators = (scan.indicators && scan.indicators.length)
+        ? `<ul class="list-clean">${scan.indicators.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`
+        : '<div class="history-meta">No high-risk indicators matched.</div>';
+      const recs = (scan.recommendations || []).map(r => `<li>${esc(r)}</li>`).join('');
+      box.innerHTML = `
+        <div class="report-box">
+          <div class="report-head">
+            <span class="risk-badge risk-${esc(scan.risk_level)}">${esc(scan.risk_level.toUpperCase())} RISK</span>
+            <span class="score-pill">Score: ${esc(scan.risk_score)}/100 · ${esc(scan.category)}</span>
+          </div>
+          <div>
+            <div class="section-label">Submitted ${esc(scan.scan_type.toUpperCase())}</div>
+            <div class="history-meta">${esc(scan.target_preview)}</div>
+          </div>
+          <div>
+            <div class="section-label">Why it was flagged</div>
+            <div class="explain-box">${esc(scan.explanation)}</div>
+          </div>
+          <div>
+            <div class="section-label">Detected Indicators</div>
+            ${indicators}
+          </div>
+          <div>
+            <div class="section-label">Safe Next Steps</div>
+            <ul class="list-clean">${recs}</ul>
+          </div>
+          <div class="disclaimer">Note: Automated analysis helps spot common fraud signals and does not guarantee safety.</div>
+        </div>
+      `;
+    }
+
+    function renderScanItem(scan) {
+      return `
+        <div class="history-item" data-id="${scan.id}">
+          <div>
+            <div class="history-title">${esc(scan.target_preview)}</div>
+            <div class="history-meta">${esc(scan.scan_type.toUpperCase())} · ${esc(scan.category)} · ${fmtTime(scan.created_at)}</div>
+          </div>
+          <span class="risk-badge risk-${esc(scan.risk_level)}">${esc(scan.risk_level)} (${esc(scan.risk_score)})</span>
+        </div>
+      `;
+    }
+
+    let cachedScans = [];
+    function attachItemClicks(container) {
+      container.querySelectorAll('.history-item').forEach(el => {
+        el.onclick = () => {
+          const found = cachedScans.find(s => String(s.id) === el.dataset.id);
+          if (found) {
+            switchView('scanner');
+            renderReport(found);
+          }
+        };
+      });
+    }
+
+    async function loadDashboard() {
+      try {
+        const res = await fetch('/api/dashboard');
+        const d = await res.json();
+        if (!d.ok) return;
+        document.getElementById('kpi-total').textContent = d.total_scans;
+        document.getElementById('kpi-high').textContent = d.risk_distribution.High || 0;
+        document.getElementById('kpi-med').textContent = d.risk_distribution.Medium || 0;
+        document.getElementById('kpi-low').textContent = d.risk_distribution.Low || 0;
+
+        const total = Math.max(1, d.total_scans);
+        const pH = ((d.risk_distribution.High || 0) / total) * 100;
+        const pM = ((d.risk_distribution.Medium || 0) / total) * 100;
+        const pL = ((d.risk_distribution.Low || 0) / total) * 100;
+        document.getElementById('risk-bar').innerHTML = `
+          <div class="bar-seg" style="width:${pH}%;background:#ef4444"></div>
+          <div class="bar-seg" style="width:${pM}%;background:#f59e0b"></div>
+          <div class="bar-seg" style="width:${pL}%;background:#22c55e"></div>
+        `;
+
+        cachedScans = d.recent_scans || [];
+        const list = document.getElementById('dash-recent');
+        list.innerHTML = cachedScans.length
+          ? cachedScans.map(renderScanItem).join('')
+          : '<div class="history-meta">No scans yet. Run a check in the Scam Scanner tab.</div>';
+        attachItemClicks(list);
+      } catch {}
+    }
+
+    async function loadHistory() {
+      const scan_type = document.getElementById('hist-type').value;
+      const risk_level = document.getElementById('hist-risk').value;
+      const res = await fetch(`/api/history?scan_type=${encodeURIComponent(scan_type)}&risk_level=${encodeURIComponent(risk_level)}`);
+      const d = await res.json();
+      cachedScans = d.scans || [];
+      const list = document.getElementById('history-list');
+      list.innerHTML = cachedScans.length
+        ? cachedScans.map(renderScanItem).join('')
+        : '<div class="history-meta">No scans match the selected filters.</div>';
+      attachItemClicks(list);
+    }
+
+    document.getElementById('hist-type').onchange = loadHistory;
+    document.getElementById('hist-risk').onchange = loadHistory;
+    document.getElementById('hist-refresh').onclick = loadHistory;
+
+    async function postScan(url, payload, btnId, defaultLabel) {
+      const btn = document.getElementById(btnId);
+      btn.disabled = true;
+      btn.textContent = 'Analysing…';
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload),
+        });
+        const d = await res.json();
+        if (d.ok && d.scan) {
+          renderReport(d.scan);
+          loadDashboard();
+        } else {
+          document.getElementById('scan-report-body').innerHTML = `<div class="risk-badge risk-High">${esc(d.error || 'Scan failed')}</div>`;
+        }
+      } catch {
+        document.getElementById('scan-report-body').innerHTML = '<div class="risk-badge risk-High">Server unreachable</div>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = defaultLabel;
+      }
+    }
+
+    document.getElementById('scan-text-form').onsubmit = e => {
+      e.preventDefault();
+      postScan('/api/scan/text', {text: document.getElementById('scan-text-input').value.trim()}, 'btn-scan-text', 'Analyse Text');
+    };
+    document.getElementById('scan-url-form').onsubmit = e => {
+      e.preventDefault();
+      postScan('/api/scan/url', {url: document.getElementById('scan-url-input').value.trim()}, 'btn-scan-url', 'Analyse URL');
+    };
+    document.getElementById('scan-email-form').onsubmit = e => {
+      e.preventDefault();
+      postScan('/api/scan/email', {
+        sender: document.getElementById('scan-email-sender').value.trim(),
+        subject: document.getElementById('scan-email-subject').value.trim(),
+        body: document.getElementById('scan-email-body').value.trim(),
+        headers: document.getElementById('scan-email-headers').value.trim(),
+      }, 'btn-scan-email', 'Analyse Email');
+    };
+
+    document.getElementById('sample-text-scam').onclick = () => {
+      document.getElementById('scan-text-input').value = 'URGENT: Your SBI bank account will be suspended within 2 hours! Update your KYC and share OTP immediately at http://sbi-kyc-update.xyz/verify';
+    };
+    document.getElementById('sample-text-safe').onclick = () => {
+      document.getElementById('scan-text-input').value = 'Hi! Are we still meeting at 5 PM near the metro station?';
+    };
+    document.getElementById('sample-url-scam').onclick = () => {
+      document.getElementById('scan-url-input').value = 'http://paypal-secure-login.verify-account.xyz/login';
+    };
+    document.getElementById('sample-url-safe').onclick = () => {
+      document.getElementById('scan-url-input').value = 'https://www.wikipedia.org';
+    };
+    document.getElementById('sample-email-scam').onclick = () => {
+      document.getElementById('scan-email-sender').value = 'amazon-security-alert@gmail.com';
+      document.getElementById('scan-email-subject').value = 'Final Notice: Account Suspended';
+      document.getElementById('scan-email-body').value = 'Dear customer, verify your identity and send a gift card processing fee within 12 hours at http://amazon-verify.tk/login';
+      document.getElementById('scan-email-headers').value = 'SPF: fail, DKIM: none';
+    };
+
+    document.getElementById('eco-ask').onclick = async () => {
+      const q = document.getElementById('eco-q').value.trim();
+      if (!q) return;
+      const out = document.getElementById('eco-out');
+      out.classList.remove('hidden');
+      out.textContent = 'Routing…';
+      const r = await fetch('/api/ecoroute', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
+      const d = await r.json();
+      out.innerHTML = d.ok ? `<b>${esc(d.complexity.toUpperCase())} · ${esc(d.selected_model)}</b><br><br>${esc(d.answer).replace(/\n/g,'<br>')}` : esc(d.error);
+    };
+
+    document.getElementById('sg-check').onclick = async () => {
+      const out = document.getElementById('sg-out');
+      out.classList.remove('hidden');
+      out.textContent = 'Checking…';
+      const r = await fetch('/api/shopguard', {
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          product_name: document.getElementById('sg-prod').value.trim(),
+          claims: document.getElementById('sg-claims').value.trim(),
+          source_text: document.getElementById('sg-src').value.trim(),
+        }),
+      });
+      const d = await r.json();
+      out.innerHTML = d.ok ? esc(d.report).replace(/\n/g,'<br>') : esc(d.error);
+    };
+
+    async function checkHealth() {
+      const badge = document.getElementById('healthBadge');
+      try {
+        const r = await fetch('/health');
+        const d = await r.json();
+        badge.className = d.gemini_configured ? 'status-pill' : 'status-pill warn';
+        badge.innerHTML = `<span class="dot"></span>${d.gemini_configured ? 'AI + Scanner Ready' : 'Scanner Ready'}`;
+      } catch {
+        badge.className = 'status-pill warn';
+        badge.innerHTML = '<span class="dot"></span>Offline';
+      }
+      const userBadge = document.getElementById('trustaiUserBadge');
+      const token = localStorage.getItem('accesspulse-auth-token');
+      if (token && userBadge) {
+        try {
+          const me = await fetch('/api/auth/me', {headers: {Authorization: `Bearer ${token}`}});
+          if (me.ok) {
+            const md = await me.json();
+            if (md.ok && md.user) {
+              userBadge.style.display = 'inline-flex';
+              userBadge.className = 'status-pill';
+              userBadge.innerHTML = `<span class="dot"></span>${esc(md.user.name)}`;
+            }
+          }
+        } catch {}
+      }
+    }
+
+    checkHealth();
+    loadDashboard();
+  </script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4"><meta name="description" content="Community-powered accessibility alerts for a city that works for everyone.">
+  <title>AccessPulse — Move freely</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="#" aria-label="AccessPulse home"><span class="brand-icon">a<span>p</span></span><span>access<span class="brand-light">pulse</span></span></a><nav aria-label="Main navigation"><a class="nav-active" href="#dashboard">Explore</a><a href="#reports">Community reports</a><a href="#ai-tools">AI Assistant</a><a href="#india-tourist">India Tourist</a><a href="/trustai">TrustAI Suite</a></nav><div class="top-actions"><button type="button" class="area-pill" id="area-locate-btn" title="Relocate to current location"><i></i> <span id="area-label">San Francisco, CA</span> <b>◎</b></button><button class="auth-pill" id="auth-open-btn" aria-label="Account sign in">Sign in</button></div></header>
+  <main id="dashboard"><section class="intro"><div><div class="eyebrow"><span class="pulse-dot"></span> COMMUNITY ACCESSIBILITY NETWORK</div><h1>Move freely.<br><span>Know what’s ahead.</span></h1><p>Real-time accessibility updates, shared by the people who know the way.</p></div><button class="primary report-open"><span>＋</span> Report a barrier</button></section>
+  <form class="ask-bar" id="quick-ask-form">
+    <span class="ask-badge">✦</span>
+    <input type="text" id="quick-ask-input" placeholder="Ask AccessPulse AI about accessible routes, active barriers, or Powell St elevator…" required>
+    <button type="submit" class="primary">Ask AI →</button>
+  </form>
+  <section class="stats stats-4" aria-label="Community impact"><article><span class="stat-icon mint">◎</span><div><strong id="active-stat">0</strong><small>Active barriers</small></div><span class="stat-note"><i></i> Live</span></article><article><span class="stat-icon lilac">↗</span><div><strong id="resolved-stat">0</strong><small>Resolved</small></div><span class="trend" id="resolution-rate">0% rate</span></article><article><span class="stat-icon peach">▤</span><div><strong id="total-stat">0</strong><small>Total reports</small></div><span class="stat-note">Real-time</span></article><article><span class="stat-icon mint">★</span><div><strong id="avg-score-stat">82</strong><small>Accessibility score</small></div><span class="trend">San Francisco</span></article></section>
+  <section class="content-grid"><div class="map-card"><div class="card-head"><div><span class="section-kicker">LIVE STREET MAP</span><h2>Accessibility map</h2></div><div class="map-cat-pills" id="map-cat-pills"><button type="button" class="cat-pill active" data-cat="all">All</button><button type="button" class="cat-pill" data-cat="ramp"><i style="background:#e1775c"></i>Ramps</button><button type="button" class="cat-pill" data-cat="elevator"><i style="background:#746da3"></i>Elevators</button><button type="button" class="cat-pill" data-cat="construction"><i style="background:#d8a844"></i>Work</button><button type="button" class="cat-pill" data-cat="tactile"><i style="background:#4f9b72"></i>Tactile</button></div></div><div class="map-wrap map-wrap-tall"><div id="leaflet-map" class="leaflet-host"></div><div class="map-legend"><span><i class="legend-active"></i> Needs attention</span><span><i class="legend-verified"></i> Community verified</span></div></div><div class="map-foot"><span><b class="online-dot"></b> Updated just now</span><button type="button" id="relocate-me" style="margin-left:auto;margin-right:10px">◎ My location</button><button type="button" id="locate" style="margin-right:10px">Center map</button><button type="button" id="map-all">View all reports <span>→</span></button></div></div>
+  <aside class="reports-card" id="reports"><div class="reports-head"><div><span class="section-kicker">ON THE GROUND</span><h2>Nearby reports <span class="live-tag">LIVE</span></h2></div><button class="filter-button" id="filter-button">All reports <span>⌄</span></button></div><div class="filter-menu hidden" id="filter-menu"><button data-filter="all">All reports</button><button data-filter="active">Needs attention</button><button data-filter="resolved">Resolved</button></div><div class="report-list" id="report-list"></div><div class="reports-foot"><span id="showing-count"></span><button class="text-button" id="show-more">Show all reports <span>→</span></button></div></aside></section>
+
+  <section class="insights-grid" aria-label="Severity and Neighborhood Scores">
+    <article class="ai-card">
+      <div class="card-head">
+        <div>
+          <span class="section-kicker">RISK BREAKDOWN</span>
+          <h2>Severity Distribution</h2>
+        </div>
+        <span class="ai-status-pill ready">Live</span>
+      </div>
+      <div class="ai-body" id="severity-bars"></div>
+    </article>
+    <article class="ai-card">
+      <div class="card-head">
+        <div>
+          <span class="section-kicker">CIVIC HEALTH</span>
+          <h2>Neighborhood Accessibility Scores</h2>
+        </div>
+        <span class="ai-status-pill">0–100 Index</span>
+      </div>
+      <div class="ai-body" id="neighborhood-scores"></div>
+    </article>
+  </section>
+  <section class="ai-grid" id="ai-tools" aria-label="TrustAI powered accessibility tools">
+    <article class="ai-card">
+      <div class="card-head">
+        <div>
+          <span class="section-kicker">TRUSTAI ECOROUTE · GEMINI</span>
+          <h2>AI Route &amp; Barrier Assistant</h2>
+        </div>
+        <span class="ai-status-pill" id="ai-backend-status">Checking AI…</span>
+      </div>
+      <div class="ai-body">
+        <p class="ai-copy">Ask about active barriers or accessible detours. EcoRoute automatically routes simple questions to Flash and multi-step route planning to Pro.</p>
+        <div class="ai-chips">
+          <button type="button" class="chip-btn" data-prompt="Summarize all active barriers and which neighborhoods are affected.">Summarize active barriers</button>
+          <button type="button" class="chip-btn" data-prompt="Plan a step-by-step wheelchair-accessible route from Powell St Station to Union Square avoiding active barriers.">Plan accessible route</button>
+        </div>
+        <form id="ai-route-form" class="ai-form">
+          <textarea id="ai-route-question" rows="3" placeholder="Ask about a route, station elevator, or active barrier…" required></textarea>
+          <div class="ai-actions">
+            <span class="ai-hint">Grounded in live neighborhood reports</span>
+            <button type="submit" class="primary" id="ai-route-submit">Ask EcoRoute AI <span>→</span></button>
+          </div>
+        </form>
+        <div class="ai-output hidden" id="ai-route-output"></div>
+      </div>
+    </article>
+
+    <article class="ai-card" id="ai-verify-card">
+      <div class="card-head">
+        <div>
+          <span class="section-kicker">TRUSTAI GUARD · EVIDENCE CHECK</span>
+          <h2>Verify Barrier Claim</h2>
+        </div>
+        <button type="button" class="filter-button" id="ai-sample-btn">Load sample alert</button>
+      </div>
+      <div class="ai-body">
+        <p class="ai-copy">Compare a community report or “fixed” claim against pasted transit, SFMTA/BART, or 311 text. Never invents unverified facts.</p>
+        <form id="ai-verify-form" class="ai-form">
+          <input type="text" id="ai-verify-subject" placeholder="Location or barrier (e.g. Powell St Station elevator)" required>
+          <input type="text" id="ai-verify-claims" placeholder="Claim to check (e.g. Elevator at Powell entrance is out of service)" required>
+          <textarea id="ai-verify-source" rows="3" placeholder="Paste official transit alert, 311 update, or city notice text here…" required></textarea>
+          <div class="ai-actions">
+            <span class="ai-hint">Click “✦ AI Check” on any report to prefill</span>
+            <button type="submit" class="primary" id="ai-verify-submit">Verify evidence <span>→</span></button>
+          </div>
+        </form>
+        <div class="ai-output hidden" id="ai-verify-output"></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="india-section" id="india-tourist" aria-label="India Tourist Route and Accessibility Guide">
+    <div class="india-banner">
+      <div>
+        <span class="section-kicker">INDIA TOURIST · ROUTERESCUE &amp; ACCESSIBILITY</span>
+        <h2>Safer Travel Across India</h2>
+        <p>Plan accessible heritage visits, hill-road &amp; monsoon alternate routes, and check essential tourist helplines.</p>
+      </div>
+      <span class="india-pill">🇮🇳 India Travel Mode</span>
+    </div>
+    <div class="ai-grid">
+      <article class="ai-card">
+        <div class="card-head">
+          <div>
+            <span class="section-kicker">AI ROUTE &amp; SAFETY PLANNER</span>
+            <h2>India Tourist Assistant</h2>
+          </div>
+          <span class="ai-status-pill ready">EcoRoute AI</span>
+        </div>
+        <div class="ai-body">
+          <div class="india-selects">
+            <label>Tourist Corridor / Region
+              <select id="india-corridor">
+                <option value="Delhi – Agra – Jaipur (Golden Triangle)">Delhi – Agra – Jaipur (Golden Triangle)</option>
+                <option value="Manali – Leh / Himachal Hill Roads">Manali – Leh / Himachal Hill Roads</option>
+                <option value="Mumbai – Pune – Lonavala Expressway">Mumbai – Pune – Lonavala Expressway</option>
+                <option value="Bengaluru – Mysuru – Coorg">Bengaluru – Mysuru – Coorg</option>
+                <option value="Goa Coastal & Konkan Belt">Goa Coastal &amp; Konkan Belt</option>
+                <option value="Varanasi – Ayodhya Heritage Belt">Varanasi – Ayodhya Heritage Belt</option>
+                <option value="Kerala Backwaters & Munnar Hills">Kerala Backwaters &amp; Munnar Hills</option>
+              </select>
+            </label>
+            <label>Travel Mode / Need
+              <select id="india-mode">
+                <option value="Car / Cab">Car / Cab</option>
+                <option value="Wheelchair / Senior-Friendly">Wheelchair / Senior-Friendly</option>
+                <option value="Train / Metro">Train / Metro</option>
+                <option value="Two-Wheeler / Bike">Two-Wheeler / Bike</option>
+              </select>
+            </label>
+            <label>Language
+              <select id="india-lang">
+                <option value="English">English</option>
+                <option value="Hindi">Hindi (हिन्दी)</option>
+              </select>
+            </label>
+          </div>
+          <div class="ai-chips">
+            <button type="button" class="chip-btn india-chip" data-prompt="What alternate routes and safety precautions should I take if there is heavy rain or fog on this corridor?">🌧️ Heavy rain alternate route</button>
+            <button type="button" class="chip-btn india-chip" data-prompt="Which major stops or heritage sites on this route are wheelchair and senior-friendly, and what barriers should I watch out for?">♿ Accessible heritage stops</button>
+            <button type="button" class="chip-btn india-chip" data-prompt="Give me a safe daytime travel checklist, fuel/rest stops, and local transit tips for this route.">🛣️ Safe travel checklist</button>
+          </div>
+          <form id="india-form" class="ai-form">
+            <textarea id="india-question" rows="3" placeholder="Ask about hill roads, monsoon detours, accessible stations, or heritage access in India…" required></textarea>
+            <div class="ai-actions">
+              <span class="ai-hint">Powered by TrustAI EcoRoute · Verify live IMD/NHAI alerts before travel</span>
+              <button type="submit" class="primary" id="india-submit">Plan India route <span>→</span></button>
+            </div>
+          </form>
+          <div class="ai-output hidden" id="india-output"></div>
+        </div>
+      </article>
+
+      <article class="ai-card">
+        <div class="card-head">
+          <div>
+            <span class="section-kicker">ESSENTIAL INDIA HELPLINES &amp; ADVISORIES</span>
+            <h2>Tourist Safety &amp; Road Kit</h2>
+          </div>
+          <button type="button" class="filter-button" id="india-report-btn">+ Report India road issue</button>
+        </div>
+        <div class="ai-body">
+          <div class="helpline-grid">
+            <div class="helpline-item"><strong>112</strong><span>National Emergency</span></div>
+            <div class="helpline-item"><strong>1363</strong><span>Incredible India Tourist Helpline</span></div>
+            <div class="helpline-item"><strong>1073</strong><span>National Highway Helpline</span></div>
+            <div class="helpline-item"><strong>139</strong><span>Indian Railways / Rail Madad</span></div>
+            <div class="helpline-item"><strong>108</strong><span>Medical / Ambulance</span></div>
+            <div class="helpline-item"><strong>1091</strong><span>Women Helpline</span></div>
+          </div>
+          <div class="india-tips">
+            <div class="tip-row"><span class="tip-badge rain">MONSOON</span><p>Avoid night driving on ghat &amp; Himalayan roads during heavy rain; watch for landslide &amp; waterlogging advisories.</p></div>
+            <div class="tip-row"><span class="tip-badge access">ACCESSIBILITY</span><p>Delhi, Mumbai, Bengaluru &amp; Jaipur Metros offer step-free lifts and tactile paths; request wheelchair assistance on IRCTC (139) in advance.</p></div>
+            <div class="tip-row"><span class="tip-badge road">HIGHWAYS</span><p>Keep offline maps downloaded for hill stretches, carry FASTag balance for expressways, and use 1073 for highway breakdowns.</p></div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="bottom-note"><span class="note-icon">✳</span><div><strong>Every update makes the city more accessible.</strong><p>Spotted a barrier or found it fixed? Your report helps someone move with confidence.</p></div><button class="text-button report-open">Make a difference <span>→</span></button></section></main>
+  <footer><a class="brand footer-brand" href="#"><span class="brand-icon">a<span>p</span></span><span>access<span class="brand-light">pulse</span></span></a><span>Built for every way of moving.</span><span>© 2025 AccessPulse</span></footer>
+  <dialog id="report-dialog"><form method="dialog" id="report-form"><div class="dialog-top"><div><span class="section-kicker">COMMUNITY REPORT</span><h2>What’s getting in the way?</h2></div><button class="close-dialog" value="cancel" aria-label="Close">×</button></div><p class="dialog-copy">Share a barrier so others can plan a smoother route.</p><label>What did you encounter?<select id="issue-type"><option value="Blocked curb ramp">Blocked curb ramp</option><option value="Broken elevator">Broken elevator</option><option value="Construction obstruction">Construction obstruction</option><option value="Missing tactile paving">Missing tactile paving</option><option value="Other accessibility barrier">Other accessibility barrier</option></select></label><label>Where is it?<select id="issue-place"><option>Market St &amp; 5th St</option><option>Powell St Station</option><option>Union Square</option><option>Van Ness Ave &amp; Hayes St</option><option>Embarcadero Station</option><option value="Current location">📍 My current location</option><option>Other nearby location</option></select></label><label>Severity<select id="issue-severity"><option value="Critical">Critical — impassable / safety hazard</option><option value="High">High — major detour required</option><option value="Medium" selected>Medium — partial obstruction</option><option value="Low">Low — minor / caution</option></select></label><label>Anything else to know? <span class="optional">Optional</span><textarea id="issue-note" rows="3" placeholder="For example, which side of the street…"></textarea></label><div class="form-foot"><span>📍 San Francisco, CA</span><button class="primary" value="default" type="submit">Share report <span>→</span></button></div></form></dialog>
+  <dialog id="auth-dialog">
+    <form method="dialog" id="auth-form">
+      <div class="dialog-top">
+        <div>
+          <span class="section-kicker">UNIFIED ACCOUNT</span>
+          <h2 id="auth-title">Sign in to AccessPulse</h2>
+        </div>
+        <button type="button" class="close-dialog" id="auth-close" aria-label="Close">×</button>
+      </div>
+      <p class="dialog-copy" id="auth-copy">One account across AccessPulse and TrustAI.</p>
+      <div id="auth-signed-in" class="hidden">
+        <div class="auth-profile-box">
+          <strong id="auth-user-name"></strong>
+          <span id="auth-user-email"></span>
+        </div>
+        <div class="form-foot">
+          <span>Signed in with JWT</span>
+          <button type="button" class="primary" id="auth-logout-btn">Sign out</button>
+        </div>
+      </div>
+      <div id="auth-fields">
+        <div class="auth-mode-tabs">
+          <button type="button" class="chip-btn active" id="mode-login">Sign in</button>
+          <button type="button" class="chip-btn" id="mode-register">Create account</button>
+        </div>
+        <label id="auth-name-wrap" class="hidden">Full name
+          <input type="text" id="auth-name" placeholder="e.g. Alex Morgan">
+        </label>
+        <label>Email
+          <input type="email" id="auth-email" placeholder="you@example.com" required>
+        </label>
+        <label>Password
+          <input type="password" id="auth-password" placeholder="Minimum 6 characters" required>
+        </label>
+        <div id="auth-error" class="auth-error hidden"></div>
+        <div class="form-foot">
+          <span>JWT · SQLite secured</span>
+          <button class="primary" type="submit" id="auth-submit-btn">Sign in <span>→</span></button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="app.js"></script>
+</body></html>
